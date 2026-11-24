@@ -1,6 +1,18 @@
 # Kairos
 
+**English** · [简体中文](README.zh-CN.md)
+
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
+
 Kairos is a single-user calendar and reminder app for Cloudflare Workers. It imports ICS feeds, accepts events through an authenticated HTTP API, and sends reminders through Bark. The browser app and the Worker share Rust types. One SQLite-backed Durable Object owns the calendar, sessions, and reminder queue.
+
+## Highlights
+
+- **Runs on its own.** A Durable Object alarm wakes the app before an event starts, even when nobody has the site open. Nothing runs while it is idle, apart from a six-hour watchdog.
+- **Rust end to end.** The Worker, the Durable Object, the Leptos browser app, the tests and the build tooling are all Rust. Request and response types are shared, so a field changed on one side fails to compile on the other.
+- **Passkeys without an auth service.** WebAuthn verification is implemented in the app, with a rate-limited recovery code for first setup and lost devices.
+- **Testable without the platform.** All behaviour lives in a core crate that reaches the platform only through ports for the database, clock, entropy, HTTP and alarm. Most of it runs under plain `cargo test`.
+- **Small footprint.** It is designed to stay within the Workers Free plan under normal single-user load.
 
 ## Deploy to Cloudflare
 
@@ -27,3 +39,7 @@ Chrome or Chromium is required for `e2e`. Set `KAIROS_CHROME_PATH` if your brows
 - After changing the domain, update both production variables, redeploy, then use the recovery flow on the new origin to register a new passkey. Browser passkeys are scoped to the relying-party domain.
 
 [Architecture](docs/2026-11-18-rust-architecture.md) · [Implementation and verification status](docs/superpowers/plans/2026-11-18-reminder-hub-rust.md) · [Worker measurements](docs/rust-on-workers-notes.md)
+
+## License
+
+[AGPL-3.0-only](LICENSE). If you run a modified version as a network service, the license requires you to offer its source code to the users of that service.
